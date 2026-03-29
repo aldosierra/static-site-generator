@@ -3,7 +3,7 @@ from textnode import TextNode, TextType
 def main():
     link_node = TextNode(
         "This is some anchore text",
-        "link",
+        TextType.LINK,
         "https://www.boot.dev"
     )
 
