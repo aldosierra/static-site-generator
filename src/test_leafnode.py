@@ -29,6 +29,11 @@ class TestLeafNode(unittest.TestCase):
         expected = '<i>This is italic text</i>'
         self.assertEqual(leaf, expected)
 
+    def test_leaf_to_html_raw(self):
+        leaf = LeafNode(None, "This is raw text").to_html()
+        expected = 'This is raw text'
+        self.assertEqual(leaf, expected)
+
     def test_leaf_repr_p(self):
         leaf = f'{LeafNode("p", "This is a pargraph")}'
         expected = 'LeafNode(p, "This is a pargraph")'
@@ -54,4 +59,9 @@ class TestLeafNode(unittest.TestCase):
     def test_leaf_repr_italic(self):
         leaf = f'{LeafNode("i", "This is italic text")}'
         expected = 'LeafNode(i, "This is italic text")'
+        self.assertEqual(leaf, expected)
+
+    def test_leaf_repr_raw(self):
+        leaf = f'{LeafNode(None, "This is raw text")}'
+        expected = 'LeafNode(None, "This is raw text")'
         self.assertEqual(leaf, expected)
