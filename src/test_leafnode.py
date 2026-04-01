@@ -65,3 +65,7 @@ class TestLeafNode(unittest.TestCase):
         leaf = f'{LeafNode(None, "This is raw text")}'
         expected = 'LeafNode(None, "This is raw text")'
         self.assertEqual(leaf, expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
