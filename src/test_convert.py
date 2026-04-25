@@ -1,4 +1,4 @@
-from convert import text_node_to_html
+from convert import text_node_to_html, split_nodes_delimiter
 from textnode import TextNode, TextType
 import unittest
 
@@ -55,6 +55,22 @@ class TestConverTextNodeToHTML(unittest.TestCase):
             html.to_html(),
             '<img src="file.png" alt="This is an image node"></img>'
         )
+
+
+class TestSplitTextNodeToHTML(unittest.TestCase):
+    def test_one_split(self):
+        old_node = TextNode("This is a **test**", TextType.PLAIN)
+        split_nodes = split_nodes_delimiter([old_node], "**", TextType.BOLD)
+        results = [
+            ("This is a ", TextType.PLAIN),
+            ("test", TextType.BOLD)
+        ]
+
+        self.assertEqual(len(split_nodes), 2)
+        for key in range(len(split_nodes)):
+            node = split_nodes[key]
+            self.assertEqual(node.text, results[key][0])
+            self.assertEqual(node.text_type, results[key][1])
 
 
 if __name__ == "__main__":
