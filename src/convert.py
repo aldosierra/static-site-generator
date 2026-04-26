@@ -29,13 +29,13 @@ def split_nodes_delimiter(nodes, delimiter, text_type):
             new_nodes.append(node)
             continue
         idx = 0
-        open_delimiter = None
+        open_delimiter = False
         for key in range(len(node.text)):
             char = node.text[key]
             if (
                 char not in delimiter or
                 key + len(delimiter) > len(node.text) or
-                node.text[key:key + len(delimiter)] != delimiter
+                node.text[key:key+len(delimiter)] != delimiter
             ):
                 continue
             new_type = TextType.PLAIN
@@ -44,8 +44,11 @@ def split_nodes_delimiter(nodes, delimiter, text_type):
             else:
                 open_delimiter = False
                 new_type = text_type
-            new_nodes.append(TextNode(node.text[idx:key], new_type))
+            if key > idx:
+                new_nodes.append(TextNode(node.text[idx:key], new_type))
             idx = key + len(delimiter)
         if open_delimiter:
             raise "Matching closing delimiter is not found."
+        if idx < (len(node.text) - 1):
+            new_nodes.append(TextNode(node.text[idx:], TextType.PLAIN))
     return new_nodes
