@@ -1,4 +1,4 @@
-from convert import text_node_to_html
+from convert import text_node_to_html, text_to_textnodes
 from textnode import TextNode, TextType
 import unittest
 
@@ -55,6 +55,39 @@ class TestConverTextNodeToHTML(unittest.TestCase):
             html.to_html(),
             '<img src="file.png" alt="This is an image node"></img>'
         )
+
+
+class TestConverTextToTextNode(unittest.TestCase):
+    def test_all_types(self):
+        text = "This is **text** with an _italic_ word and a `code block`"
+        text += " and an ![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg)"
+        text += " and a [link](https://boot.dev)"
+        nodes = text_to_textnodes(text)
+        results = [
+            TextNode("This is ", TextType.PLAIN),
+            TextNode("text", TextType.BOLD),
+            TextNode(" with an ", TextType.PLAIN),
+            TextNode("italic", TextType.ITALIC),
+            TextNode(" word and a ", TextType.PLAIN),
+            TextNode("code block", TextType.CODE),
+            TextNode(" and an ", TextType.PLAIN),
+            TextNode("obi wan image", TextType.IMAGE,
+                     "https://i.imgur.com/fJRm4Vk.jpeg"),
+            TextNode(" and a ", TextType.PLAIN),
+            TextNode("link", TextType.LINK, "https://boot.dev"),
+        ]
+        self.assertEqual(len(nodes), len(results))
+        self.assertListEqual(nodes, results)
+
+    def test_only_plain_type(self):
+        text = "This is text with an italic word and a code block"
+        text += " and an obi wan image and a link"
+        nodes = text_to_textnodes(text)
+        results = [
+            TextNode(text, TextType.PLAIN),
+        ]
+        self.assertEqual(len(nodes), len(results))
+        self.assertListEqual(nodes, results)
 
 
 if __name__ == "__main__":
