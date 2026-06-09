@@ -48,6 +48,7 @@ def block_to_block_type(block):
                 return BlockType.PARAGRAPH
             ol = True
             continue
+        return BlockType.PARAGRAPH
 
     if quote:
         return BlockType.QUOTE
@@ -55,12 +56,4 @@ def block_to_block_type(block):
         return BlockType.UNORDERED_LIST
     elif ol:
         return BlockType.ORDERED_LIST
-    else:
-        return BlockType.PARAGRAPH
-    # elif all([line.startswith("> ") for line in lines]):
-    #     return BlockType.QUOTE
-    # elif all([line.startswith("- ") for line in lines]):
-    #     return BlockType.UNORDERED_LIST
-    # elif all([re.match(r'^\d+\.\s', line) for line in lines]):
-    #     return BlockType.ORDERED_LIST
-    # return BlockType.PARAGRAPH
+    return BlockType.PARAGRAPH
