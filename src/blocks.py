@@ -33,7 +33,7 @@ def block_to_block_type(block):
     ol = None
 
     for line in lines:
-        if line.startswith("> ") and quote in nonFalseValues:
+        if line.startswith(">") and quote in nonFalseValues:
             if ul or ol:
                 return BlockType.PARAGRAPH
             quote = True
