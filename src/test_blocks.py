@@ -1,5 +1,5 @@
 import unittest
-from blocks import markdown_to_blocks
+from blocks import BlockType, markdown_to_blocks, block_to_block_type
 
 
 class TestMarkdownToBlocks(unittest.TestCase):
@@ -133,6 +133,24 @@ This is the ending block!
 
         self.assertEqual(len(blocks), len(results))
         self.assertListEqual(blocks, results)
+
+
+class TestBlockToBlockType(unittest.TestCase):
+    def test_code_block(self):
+        md = """
+```
+const test = {obj: { nest: { sample: "test" } } };
+console.log(test.obj.nest.sample);
+
+for (const sample in test) {
+    console.log(`sample: ${sample}\nValue: ${test[sample]}`)
+}
+```
+"""
+        block = markdown_to_blocks(md)
+        print(md)
+        block_type = block_to_block_type(block[0])
+        self.assertEqual(block_type, BlockType.CODE)
 
 
 if __name__ == "__main__":
