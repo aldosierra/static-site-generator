@@ -29,7 +29,7 @@ def split_nodes_delimiter(nodes, delimiter, text_type):
             idx = key + len(delimiter)
         if open_delimiter:
             raise "Matching closing delimiter is not found."
-        if idx < (len(node.text) - 1):
+        if idx < len(node.text):
             new_nodes.append(TextNode(node.text[idx:], TextType.PLAIN))
     return new_nodes
 
