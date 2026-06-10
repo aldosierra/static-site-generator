@@ -33,17 +33,17 @@ def block_to_block_type(block):
     ol = None
 
     for line in lines:
-        if line.startswith(">") and quote in nonFalseValues:
+        if line.startswith(">") and len(line) > 1 and quote in nonFalseValues:
             if ul or ol:
                 return BlockType.PARAGRAPH
             quote = True
             continue
-        if line.startswith("- ") and ul in nonFalseValues:
+        if line.startswith("- ") and len(line) > 2 and ul in nonFalseValues:
             if quote or ol:
                 return BlockType.PARAGRAPH
             ul = True
             continue
-        if re.match(r'^\d+\.\s', line) and ol in nonFalseValues:
+        if re.match(r'^\d+\.\s.+', line) and ol in nonFalseValues:
             if ul or quote:
                 return BlockType.PARAGRAPH
             ol = True
