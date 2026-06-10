@@ -206,7 +206,8 @@ for (const sample in test) {
         md = """
 > This is a quote block
 > Im still quoting
-> The end of the quote block
+> The second last line of the quote block
+>The end of the quote block
 """
         block = markdown_to_blocks(md)
         block_type = block_to_block_type(block[0])
@@ -225,10 +226,15 @@ Another normal paragraph
 > This is a quote
 > Im still quoting
 I broke the quote
+
+>
+> Im still quoting
+>Another quote
 """
         blocks = markdown_to_blocks(md)
         block_types = [block_to_block_type(block) for block in blocks]
         expected = [
+            BlockType.PARAGRAPH,
             BlockType.PARAGRAPH,
             BlockType.PARAGRAPH,
             BlockType.PARAGRAPH
@@ -249,10 +255,20 @@ First
 1. First
 2. Second
 Third
+
+1.First
+2. Second
+3. Third
+
+1. 
+2. Second
+3. Third
 """
         blocks = markdown_to_blocks(md)
         block_types = [block_to_block_type(block) for block in blocks]
         expected = [
+            BlockType.PARAGRAPH,
+            BlockType.PARAGRAPH,
             BlockType.PARAGRAPH,
             BlockType.PARAGRAPH,
             BlockType.PARAGRAPH
@@ -272,10 +288,20 @@ First
 - First
 - Second
 Third
+
+-First
+- Second
+- Third
+
+- 
+- Second
+- Third
 """
         blocks = markdown_to_blocks(md)
         block_types = [block_to_block_type(block) for block in blocks]
         expected = [
+            BlockType.PARAGRAPH,
+            BlockType.PARAGRAPH,
             BlockType.PARAGRAPH,
             BlockType.PARAGRAPH,
             BlockType.PARAGRAPH
