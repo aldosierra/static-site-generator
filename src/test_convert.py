@@ -278,7 +278,6 @@ class TestConverMarkdownToHTMLNodes(unittest.TestCase):
         expected += "</ol></div>"
         self.assertEqual(html, expected)
 
-    # Este esta fallando, revisalo antes de hacer un nuevo test
     def test_invalid_list_block_with_inline_text_nodes(self):
         md = """
 -This is _the_ **First** `const = "item"` on the list
@@ -288,12 +287,249 @@ class TestConverMarkdownToHTMLNodes(unittest.TestCase):
         node = markdown_to_html_node(md)
         html = node.to_html()
         expected = "<div><p>-This is <i>the</i> <b>First</b> "
-        expected += '<code>const = "item"</code> on the list'
+        expected += '<code>const = "item"</code> on the list '
         expected += "- This is <i>the</i> <b>Second</b> "
-        expected += '<code>const = "test"</code> on the list'
+        expected += '<code>const = "test"</code> on the list '
         expected += "- This is <i>the</i> <b>Third</b> "
         expected += '<code>const = "and last item";</code> on the list'
         expected += "</p></div>"
+        self.assertEqual(html, expected)
+
+    def test_paragraphs(self):
+        md = """
+This is **bolded** paragraph
+text in a p
+tag here
+
+This is another paragraph with _italic_ text and `code` here
+
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><p>This is <b>bolded</b> paragraph text in "
+        expected += "a p tag here</p><p>This is another paragraph with "
+        expected += "<i>italic</i> text and <code>code</code> here</p></div>"
+        self.assertEqual(html, expected)
+
+    def test_codeblock(self):
+        md = """
+```
+This is text that _should_ remain
+the **same** even with inline stuff
+```
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><pre><code>This is text that _should_ remain\n"
+        expected += "the **same** even with inline stuff\n</code></pre></div>"
+        self.assertEqual(html, expected)
+
+    def test_headers_block(self):
+        md = """
+# Header 1
+
+## Header 2
+
+### Header 3
+
+#### Header 4
+
+##### Header 5
+
+###### Header 6
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><h1>Header 1</h1><h2>Header 2</h2><h3>Header 3</h3>"
+        expected += "<h4>Header 4</h4><h5>Header 5</h5><h6>Header 6</h6></div>"
+        self.assertEqual(html, expected)
+
+    def test_headers_block_with_inline_tags(self):
+        md = """
+# _Header_ 1
+
+## **Header** 2
+
+### `Header` 3
+
+#### _Hea_**der** 4
+
+##### _Header_ **5**
+
+###### Header 6
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><h1><i>Header</i> 1</h1><h2><b>Header</b> 2</h2>"
+        expected += "<h3><code>Header</code> 3</h3><h4><i>Hea</i><b>der</b> 4"
+        expected += "</h4><h5><i>Header</i> <b>5</b></h5><h6>Header 6</h6>"
+        expected += "</div>"
+        self.assertEqual(html, expected)
+
+    def test_quote_block(self):
+        md = """
+> First line
+> Second line
+> Third line
+> Fourth line
+> Fifth line
+> Sixth line
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><blockquote>First line\nSecond line\nThird line\n"
+        expected += "Fourth line\nFifth line\nSixth line</blockquote></div>"
+        self.assertEqual(html, expected)
+
+    def test_quote_block_without_space(self):
+        md = """
+>First line
+>Second line
+>Third line
+>Fourth line
+>Fifth line
+>Sixth line
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><blockquote>First line\nSecond line\nThird line\n"
+        expected += "Fourth line\nFifth line\nSixth line</blockquote></div>"
+        self.assertEqual(html, expected)
+
+    def test_quote_block_mix_spacing(self):
+        md = """
+> First line
+> Second line
+>Third line
+>Fourth line
+> Fifth line
+>Sixth line
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><blockquote>First line\nSecond line\nThird line\n"
+        expected += "Fourth line\nFifth line\nSixth line</blockquote></div>"
+        self.assertEqual(html, expected)
+
+    def test_quote_block_invalid_quote(self):
+        md = """
+> First line
+> Second line
+Third line
+>Fourth line
+> Fifth line
+>Sixth line
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><p>> First line > Second line Third line "
+        expected += ">Fourth line > Fifth line >Sixth line</p></div>"
+        self.assertEqual(html, expected)
+
+    def test_multiple_quote_blocks(self):
+        md = """
+> First line
+> Second line
+>Third line
+>Fourth line
+> Fifth line
+>Sixth line
+
+> First line
+> Second line
+>Third line
+>Fourth line
+> Fifth line
+>Sixth line
+
+> First line
+> Second line
+>Third line
+>Fourth line
+> Fifth line
+>Sixth line
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><blockquote>First line\nSecond line\nThird line\n"
+        expected += "Fourth line\nFifth line\nSixth line</blockquote>"
+        expected += "<blockquote>First line\nSecond line\nThird line\n"
+        expected += "Fourth line\nFifth line\nSixth line</blockquote>"
+        expected += "<blockquote>First line\nSecond line\nThird line\n"
+        expected += "Fourth line\nFifth line\nSixth line</blockquote></div>"
+        self.assertEqual(html, expected)
+
+    def test_all_block_types(self):
+        md = """
+# This `is` a _header_ block **with** inline tags
+
+## Blocks to test
+
+1. Ordered list
+2. Unordered list
+3. Code block
+4. Header block
+5. Quote block
+6. Paragraph
+
+```js
+async function(data) {
+    const testKey = `${data.obj1}-${data.obj2}-${data.obj3}`
+    if (testKey?.length < 1) {
+        throw "Error"
+    }
+    const {data: testData} = await GetTestData(testKey);
+    if (testData?.data?.length < 1) {
+        throw "Error"
+    }
+    return testData.data;
+}
+```
+
+## Second header
+
+The same blocks to test but in unordered list
+
+- Ordered list
+- Unordered list
+- Code block
+- Header block
+- Quote block
+- Paragraph
+
+### Third header
+
+The same blocks to test but in quotes
+
+> Ordered list
+> Unordered list
+> Code block
+> Header block
+> Quote block
+> Paragraph
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = "<div><h1>This <code>is</code> a <i>header</i> block "
+        expected += "<b>with</b> inline tags</h1><h2>Blocks to test</h2>"
+        expected += "<ol><li>Ordered list</li><li>Unordered list</li>"
+        expected += "<li>Code block</li><li>Header block</li><li>Quote block"
+        expected += '</li><li>Paragraph</li></ol><pre><code>async function'
+        expected += '(data) {\n    const testKey = `${data.obj1}-${data.obj2}-'
+        expected += '${data.obj3}`\n    if (testKey?.length < 1) {\n        '
+        expected += 'throw "Error"\n    }\n    const {data: testData} = await '
+        expected += 'GetTestData(testKey);\n    if (testData?.data?.length < 1'
+        expected += ') {\n        throw "Error"\n    }\n    return testData.'
+        expected += 'data;\n}\n</code></pre><h2>Second header</h2><p>The same '
+        expected += 'blocks to test but in unordered list</p><ul><li>Ordered '
+        expected += 'list</li><li>Unordered list</li><li>Code block</li><li>'
+        expected += 'Header block</li><li>Quote block</li><li>Paragraph</li>'
+        expected += '</ul><h3>Third header</h3><p>The same blocks to test but '
+        expected += 'in quotes</p><blockquote>Ordered list\nUnordered list\n'
+        expected += 'Code block\nHeader block\nQuote block\nParagraph'
+        expected += '</blockquote></div>'
         self.assertEqual(html, expected)
 
 
