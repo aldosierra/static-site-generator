@@ -36,7 +36,8 @@ def text_to_textnodes(text):
 
 
 def text_to_html(text):
-    text_nodes = text_to_textnodes(text)
+    plain_text = text.replace('\n', ' ')
+    text_nodes = text_to_textnodes(plain_text)
     return [text_node_to_html(node) for node in text_nodes]
 
 
@@ -53,6 +54,28 @@ def block_to_list(block):
     return list_nodes
 
 
+def code_block_to_html(block):
+    splited_block = block.split("\n")
+    code_block = "\n".join(splited_block[1:])
+    code_block = code_block.replace('```', '')
+    return [LeafNode('code', code_block)]
+
+
+def block_to_header(block):
+    splited_block = block.split(' ')
+    if len(splited_block) < 1:
+        raise ValueError("All header blocks must have value")
+    header_block = " ".join(splited_block[1:])
+    return ParentNode(f'h{len(splited_block[0])}', text_to_html(header_block))
+
+
+def block_to_quote(block):
+    quote_block = block.replace('> ', '')
+    quote_block = quote_block.replace('>', '')
+    text_nodes = text_to_textnodes(quote_block)
+    return [text_node_to_html(node) for node in text_nodes]
+
+
 def block_to_html_node(block_type, block):
     if block_type not in BlockType:
         raise ValueError("All block types need to be part of BlockType.")
@@ -64,6 +87,12 @@ def block_to_html_node(block_type, block):
             return ParentNode('ol', block_to_list(block))
         case BlockType.UNORDERED_LIST:
             return ParentNode('ul', block_to_list(block))
+        case BlockType.QUOTE:
+            return ParentNode('blockquote', block_to_quote(block))
+        case BlockType.CODE:
+            return ParentNode('pre', code_block_to_html(block))
+        case BlockType.HEADING:
+            return block_to_header(block)
 
 
 def markdown_to_html_node(md):
@@ -71,9 +100,6 @@ def markdown_to_html_node(md):
     childs = []
     for block in blocks:
         block_type = block_to_block_type(block)
-        if block_type == BlockType.CODE:
-            childs.append(LeafNode('code', block))
-            continue
         childs.append(block_to_html_node(block_type, block))
 
     return ParentNode('div', childs)
