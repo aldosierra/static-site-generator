@@ -1,4 +1,6 @@
 from textnode import TextNode, TextType
+from copyfiles import copy_content
+
 
 def main():
     link_node = TextNode(
@@ -8,7 +10,9 @@ def main():
     )
 
     print(link_node)
+    copy_content('static', 'public')
     return
+
 
 if __name__ == "__main__":
     main()
