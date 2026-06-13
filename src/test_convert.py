@@ -532,6 +532,18 @@ The same blocks to test but in quotes
         expected += '</blockquote></div>'
         self.assertEqual(html, expected)
 
+    def test_quote_block_empty_space(self):
+        md = """
+> "I am in fact a Hobbit in all but size."
+>
+> -- J.R.R. Tolkien
+"""
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        expected = '<div><blockquote>"I am in fact a Hobbit in all but size."'
+        expected += '\n\n-- J.R.R. Tolkien</blockquote></div>'
+        self.assertEqual(html, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

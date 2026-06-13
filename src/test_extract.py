@@ -1,4 +1,5 @@
 from extract import extract_markdown_images, extract_markdown_links
+from extract import extract_markdown_title
 import unittest
 
 
@@ -140,6 +141,49 @@ class TestExtractMarkdownLinks(unittest.TestCase):
             ("link", "https://boot.dev")
         ]
         self.assertListEqual(results, matches)
+
+
+class TestExtractMarkdownTitles(unittest.TestCase):
+    def test_title(self):
+        md = """
+# This is a title
+"""
+        title = extract_markdown_title(md)
+        self.assertEqual(title, "This is a title")
+
+    def test_tow_titles(self):
+        md = """
+# This is a title
+
+# This should not be printed
+"""
+        title = extract_markdown_title(md)
+        self.assertEqual(title, "This is a title")
+
+    def test_title_without_newline(self):
+        md = "# This is a title"
+        title = extract_markdown_title(md)
+        self.assertEqual(title, "This is a title")
+
+    def test_empty_title(self):
+        md = "## This is a title"
+        title = extract_markdown_title(md)
+        self.assertEqual(title, None)
+
+    def test_title_without_trailing_space(self):
+        md = "# This is a title        "
+        title = extract_markdown_title(md)
+        self.assertEqual(title, "This is a title")
+
+    def test_title_without_leading_space(self):
+        md = "#              This is a title"
+        title = extract_markdown_title(md)
+        self.assertEqual(title, "This is a title")
+
+    def test_title_without_leading_and_trailing_space(self):
+        md = "#          This is a title        "
+        title = extract_markdown_title(md)
+        self.assertEqual(title, "This is a title")
 
 
 if __name__ == "__main__":
