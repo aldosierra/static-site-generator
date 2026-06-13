@@ -1,0 +1,35 @@
+import os
+from convert import markdown_to_html_node
+from extract import extract_markdown_title
+from security import security_path
+
+
+def read_file(file):
+    source_path = os.path.abspath(file)
+    if not os.path.exists(source_path) or not os.path.isfile(source_path):
+        raise ValueError(f"{source_path} file doesn't exists")
+    security_path(source_path)
+    with open(source_path, "r") as f:
+        return f.read()
+
+
+def write_file(file, content):
+    destination_path = os.path.abspath(file)
+    security_path(destination_path, False)
+    with open(destination_path, "w") as f:
+        f.write(content)
+
+
+def generate_page(from_path, template_path, dest_path):
+    message = f"Generating page from {from_path} to {dest_path}"
+    message += f" using {template_path}"
+    print(message)
+    markdown = read_file(from_path)
+    template = read_file(template_path)
+    markdown_node = markdown_to_html_node(markdown)
+    html = markdown_node.to_html()
+    title = extract_markdown_title(markdown)
+    content = template.replace('{{ Title }}', title)
+    content = content.replace('{{ Content }}', html)
+    write_file(dest_path, content)
+    return
