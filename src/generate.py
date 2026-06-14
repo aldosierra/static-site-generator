@@ -33,3 +33,22 @@ def generate_page(from_path, template_path, dest_path):
     content = content.replace('{{ Content }}', html)
     write_file(dest_path, content)
     return
+
+
+def generate_content(source, template, destination):
+    source_path = os.path.abspath(source)
+    destination_path = os.path.abspath(destination)
+    if not os.path.isdir(source_path):
+        basename = os.path.splitext(os.path.basename(destination))[0]
+        dirname = os.path.dirname(destination)
+        dest_name = f'{dirname}/{basename}.html'
+        return generate_page(source_path, template, dest_name)
+    if not os.path.exists(destination_path):
+        security_path(destination_path, False)
+        os.mkdir(destination_path)
+    dir_content = os.listdir(source_path)
+    for content in dir_content:
+        source_content = os.path.join(source_path, content)
+        destination_content = os.path.join(destination, content)
+        generate_content(source_content, template, destination_content)
+    return

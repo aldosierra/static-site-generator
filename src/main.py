@@ -1,6 +1,6 @@
 from textnode import TextNode, TextType
 from copyfiles import copy_content
-from generate import generate_page
+from generate import generate_content
 
 
 def main():
@@ -12,7 +12,7 @@ def main():
 
     print(link_node)
     copy_content('static', 'public')
-    generate_page('content/index.md', 'template.html', 'public/index.html')
+    generate_content('content', 'template.html', 'public')
     return
 
 
