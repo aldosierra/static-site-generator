@@ -20,7 +20,7 @@ def write_file(file, content):
         f.write(content)
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, base_path):
     message = f"Generating page from {from_path} to {dest_path}"
     message += f" using {template_path}"
     print(message)
@@ -31,18 +31,19 @@ def generate_page(from_path, template_path, dest_path):
     title = extract_markdown_title(markdown)
     content = template.replace('{{ Title }}', title)
     content = content.replace('{{ Content }}', html)
+    content = content.replace('href="/', f'href="{base_path}')
+    content = content.replace('src="/', f'src="{base_path}')
     write_file(dest_path, content)
-    return
 
 
-def generate_content(source, template, destination):
+def generate_content(source, template, destination, base_path):
     source_path = os.path.abspath(source)
     destination_path = os.path.abspath(destination)
     if not os.path.isdir(source_path):
         basename = os.path.splitext(os.path.basename(destination))[0]
         dirname = os.path.dirname(destination)
         dest_name = f'{dirname}/{basename}.html'
-        return generate_page(source_path, template, dest_name)
+        return generate_page(source_path, template, dest_name, base_path)
     if not os.path.exists(destination_path):
         security_path(destination_path, False)
         os.mkdir(destination_path)
@@ -50,5 +51,6 @@ def generate_content(source, template, destination):
     for content in dir_content:
         source_content = os.path.join(source_path, content)
         destination_content = os.path.join(destination, content)
-        generate_content(source_content, template, destination_content)
-    return
+        generate_content(
+            source_content, template, destination_content, base_path
+        )

@@ -12,8 +12,7 @@ def copy_content(source, destination, security_check=True):
     if os.path.exists(destination_path):
         shutil.rmtree(destination_path)
     if os.path.isfile(source_path):
-        shutil.copy(source_path, destination_path)
-        return
+        return shutil.copy(source_path, destination_path)
     os.mkdir(destination_path)
     dir_content = os.listdir(source_path)
     dest_paths = {
